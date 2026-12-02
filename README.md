@@ -11,3 +11,11 @@ cmake ..
 cmake --build .
 ./2048
 ```
+
+### With Zig
+
+```
+nix-shell
+zig build run
+zig fmt --check build.zig
+```

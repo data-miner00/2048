@@ -1,0 +1,44 @@
+const std = @import("std");
+
+pub fn build(b: *std.Build) void {
+    const target = b.standardTargetOptions(.{});
+    const optimize = b.standardOptimizeOption(.{});
+
+    const mod = b.createModule(.{
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    });
+
+    const exe = b.addExecutable(.{
+        .name = "2048",
+        .root_module = mod,
+    });
+
+    mod.addCSourceFiles(.{
+        .files = &.{
+            "src/main.c",
+            "src/io.c",
+            "src/board.c",
+        },
+        .flags = &.{
+            "-std=gnu17",
+            "-Wall",
+            "-Wextra",
+            "-Wpedantic",
+        },
+    });
+
+    b.installArtifact(exe);
+
+    const runCmd = b.addRunArtifact(exe);
+
+    runCmd.step.dependOn(b.getInstallStep());
+
+    if (b.args) |args| {
+        runCmd.addArgs(args);
+    }
+
+    const runStep = b.step("run", "Run the app");
+    runStep.dependOn(&runCmd.step);
+}
