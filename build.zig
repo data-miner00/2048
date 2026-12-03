@@ -41,4 +41,10 @@ pub fn build(b: *std.Build) void {
 
     const runStep = b.step("run", "Run the app");
     runStep.dependOn(&runCmd.step);
+
+    const hello = b.addSystemCommand(&.{ "echo", "hello", "world" });
+    const helloStep = b.step("hello", "Print hello world");
+    helloStep.dependOn(&hello.step);
+
+    // std.debug.print("build complete\n", .{});
 }

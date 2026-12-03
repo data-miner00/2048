@@ -18,4 +18,5 @@ cmake --build .
 nix-shell
 zig build run
 zig fmt --check build.zig
+zig build hello # for fun
 ```
