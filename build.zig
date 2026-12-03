@@ -46,5 +46,11 @@ pub fn build(b: *std.Build) void {
     const helloStep = b.step("hello", "Print hello world");
     helloStep.dependOn(&hello.step);
 
+    const formatZig = b.addSystemCommand(&.{ "zig", "fmt", "." });
+    const formatC = b.addSystemCommand(&.{ "clang-format", "-i", "src/main.c", "src/io.c", "src/board.c", "src/io.h", "src/board.h" });
+    const formatStep = b.step("format", "Format the source code");
+    formatStep.dependOn(&formatZig.step);
+    formatStep.dependOn(&formatC.step);
+
     // std.debug.print("build complete\n", .{});
 }
