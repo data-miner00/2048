@@ -5,11 +5,8 @@ Simple 2048 game written in C.
 ## Build & Run
 
 ```
-clang-format -i main.c
-mkcd build
-cmake ..
-cmake --build .
-./2048
+make run
+make format
 ```
 
 ### With Zig
@@ -17,6 +14,6 @@ cmake --build .
 ```
 nix-shell
 zig build run
-zig fmt --check build.zig
+zig build format
 zig build hello # for fun
 ```

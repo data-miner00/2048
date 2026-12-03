@@ -27,9 +27,20 @@ Shaun has explicitly chosen a "write it himself" learning style:
 
 ## Build & run
 
-The `Makefile` wraps CMake: `make run` builds and starts the game. Before
-committing, run `make format` (applies `.clang-format`; `make format-check`
-verifies).
+Two builds sit side by side, and Shaun picks either one:
+
+- **CMake**, wrapped by the `Makefile`: `make run` builds and starts the game.
+- **Zig** (`build.zig`, written for Zig 0.16): `zig build run` does the same.
+  `zig` comes from `shell.nix`, so run it inside `nix-shell`.
+
+Keep the two in sync: a new `.c` file, or a change to the C standard or
+warning flags, goes in both `CMakeLists.txt` and `build.zig`. In `build.zig`,
+add new `.c` files to `addCSourceFiles` and new `.c` and `.h` files to
+`cFiles` (the formatting list).
+
+Before committing, run `zig build format`, which formats the C files and
+`build.zig` (`zig build format-check` verifies). `make format` and
+`make format-check` cover only the C files.
 
 ## Project layout
 
