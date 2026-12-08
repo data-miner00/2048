@@ -50,8 +50,8 @@ bool spawnTile(int board[SIZE][SIZE]) {
 
 void printBoard(int board[SIZE][SIZE], int score, int move) {
     char buf[32], buf2[32];
-    snprintf(buf, sizeof buf, "Score: %-8d", score);
-    snprintf(buf2, sizeof buf2, "Move: %-8d", move);
+    snprintf(buf, sizeof buf, "Score: %d", score);
+    snprintf(buf2, sizeof buf2, "Move: %d", move);
     printf("%-12s%12s\n\n", buf, buf2);
     for (int i = 0; i < SIZE; i++) {
         for (int j = 0; j < SIZE; j++) {
