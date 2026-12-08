@@ -48,8 +48,11 @@ bool spawnTile(int board[SIZE][SIZE]) {
     return false;
 }
 
-void printBoard(int board[SIZE][SIZE], int score) {
-    printf("Score: %d\n\n", score);
+void printBoard(int board[SIZE][SIZE], int score, int move) {
+    char buf[32], buf2[32];
+    snprintf(buf, sizeof buf, "Score: %-8d", score);
+    snprintf(buf2, sizeof buf2, "Move: %-8d", move);
+    printf("%-12s%12s\n\n", buf, buf2);
     for (int i = 0; i < SIZE; i++) {
         for (int j = 0; j < SIZE; j++) {
             if (board[i][j] == 0) {
@@ -66,12 +69,13 @@ enum GameState gameLoop(int board[SIZE][SIZE]) {
     int input;
     int snapshot[SIZE][SIZE];
     int score = 0;
+    int move = 0;
 
     while (true) {
         memcpy(snapshot, board, sizeof(int) * SIZE * SIZE); // Can also use sizeof(snapshot)
 
         clearScreen();
-        printBoard(board, score);
+        printBoard(board, score, move);
 
         if (hasWon(board)) {
             printf("You win!\n");
@@ -104,6 +108,7 @@ enum GameState gameLoop(int board[SIZE][SIZE]) {
         }
 
         if (hasChanged(snapshot, board)) {
+            move++;
             spawnTile(board);
         }
     }
