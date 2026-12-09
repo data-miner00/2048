@@ -20,6 +20,8 @@ pkgs.mkShellNoCC {
     clang-tools # provides clang-format
     gdb # for debugging
     zig
+    meson
+    ninja
   ];
 
   buildInputs = with pkgs; [
