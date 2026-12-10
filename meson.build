@@ -7,4 +7,4 @@ project('2048', 'c',
   ]
 )
 
-executable('2048', 'src/main.c', 'src/board.c', 'src/io.c')
+executable('2048', 'src/main.c', 'src/board.c', 'src/io.c', install: true)
