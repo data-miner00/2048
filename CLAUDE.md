@@ -1,6 +1,7 @@
 # 2048 (C)
 
-A terminal implementation of the 2048 game, written in C, built with CMake.
+A terminal implementation of the 2048 game, written in C, built with CMake,
+Zig or Meson.
 The user (Shaun) is a **beginner learning C** and is building this project
 step by step as a learning exercise.
 
@@ -27,20 +28,43 @@ Shaun has explicitly chosen a "write it himself" learning style:
 
 ## Build & run
 
-Two builds sit side by side, and Shaun picks either one:
+Three builds sit side by side, and Shaun picks any one. `zig`, `meson` and
+`ninja` come from `shell.nix`, so run them inside `nix-shell` or
+`nix develop`.
 
 - **CMake**, wrapped by the `Makefile`: `make run` builds and starts the game.
 - **Zig** (`build.zig`, written for Zig 0.16): `zig build run` does the same.
-  `zig` comes from `shell.nix`, so run it inside `nix-shell`.
+- **Meson** (`meson.build`), also wrapped by the `Makefile`:
+  `make run-meson`. Gotcha: Meson reads `default_options` (C standard,
+  warning level) only when it first sets up `builddir/`, so after changing
+  them run `make clean` before rebuilding.
 
-Keep the two in sync: a new `.c` file, or a change to the C standard or
-warning flags, goes in both `CMakeLists.txt` and `build.zig`. In `build.zig`,
-add new `.c` files to `addCSourceFiles` and new `.c` and `.h` files to
-`cFiles` (the formatting list).
+The Nix flake (`flake.nix`) wraps these: `nix run` builds and starts the
+game, `nix build` puts it in `result/`, and `nix develop` opens the dev
+shell.
+
+- The dev shell imports `shell.nix`, so add tools there only.
+- The package builds with Meson, so `executable()` in `meson.build` needs
+  `install: true`. Its `src` takes only `meson.build` and `src/`; a new
+  file the build reads outside those goes in that fileset list.
+- A flake sees only files git tracks, so a new file needs `git add` (or
+  `git add -N`) before `nix build` finds it.
+- `flake.lock` and `shell.nix` pin the same nixpkgs commit. After
+  `nix flake update`, copy the new `rev` into `shell.nix` and refresh its
+  hash with the command in its comment.
+
+Keep the three in sync: a new `.c` file, or a change to the C standard or
+warning flags, goes in `CMakeLists.txt`, `build.zig` and `meson.build`.
+In `build.zig`, add new `.c` files to `addCSourceFiles` and new `.c` and
+`.h` files to `cFiles` (the formatting list). In `meson.build`, add new
+`.c` files to `executable()`; the flags are `c_std=gnu17` and
+`warning_level=3` in `default_options`.
 
 Before committing, run `zig build format`, which formats the C files and
 `build.zig` (`zig build format-check` verifies). `make format` and
-`make format-check` cover only the C files.
+`make format-check` cover only the C files. They search the whole tree
+except `build/` and `builddir/`: a new build folder must be added to
+their `-prune` list, or they also format its generated C files.
 
 ## Project layout
 
@@ -49,14 +73,17 @@ Before committing, run `zig build format`, which formats the C files and
 - `src/board.c` / `board.h`: board logic and the game loop (`gameLoop`).
 - `src/io.c` / `io.h`: terminal I/O, meaning raw mode, reading and
   decoding keys, clearing the screen, and the play-again prompt.
-- `build/`: out-of-source build directory (gitignored).
+- `build/` (CMake) and `builddir/` (Meson): out-of-source build
+  directories (gitignored).
 
 Discuss with Shaun before restructuring files.
 
 ## Conventions
 
-- Language: C. `CMakeLists.txt` pins the standard (C17) and the warning
-  flags (`-Wall -Wextra -Wpedantic`).
+- Language: C17 with GNU extensions (`-std=gnu17`) and warning flags
+  `-Wall -Wextra -Wpedantic`, pinned in all three build files. CMake's
+  `CMAKE_C_STANDARD 17` already means `gnu17`, because CMake turns GNU
+  extensions on by default.
 - Board is a fixed 4x4 grid of `int`, indexed `board[row][col]` with row
   0 at the top (0 = empty cell, otherwise the tile value: 2, 4, 8, ...
   2048).
@@ -80,10 +107,14 @@ Rough milestone order — don't skip ahead:
    equal tiles / no possible merges).
 8. Track and display score.
 9. Polish: clear screen between renders, game loop, replay/quit prompt.
+10. Meson as a third build, next to CMake and Zig (picked over Bazel,
+    too heavy for three C files).
+11. Nix flake (`nix develop`, `nix build`, `nix run`). Shaun chose to keep
+    `shell.nix` with the flake importing it, and to package with Meson.
 
-Current status: all nine steps done, plus one-key input in raw terminal
-mode with arrow keys. No next milestone picked yet. Ask Shaun what he
-wants to work on next.
+Current status: steps 1–11 done, plus one-key input in raw terminal mode
+with arrow keys. No next milestone picked yet. Ask Shaun what he wants to
+work on next.
 
 - Before changing code that reads stdin or sets terminal modes, read
   `docs/stdin-input-pitfalls.md`: the line-mode, EOF, raw-mode and
